@@ -1,0 +1,38 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments and local config
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Build and packaging artifacts
+build/
+dist/
+*.egg-info/
+*.zip
+*.tar
+*.tar.gz
+
+# Data and generated experiment outputs
+data/raw/
+data/processed/
+outputs/
+
+# Model/checkpoint artifacts
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/

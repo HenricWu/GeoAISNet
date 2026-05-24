@@ -1,0 +1,7 @@
+seed: 2026
+rs_root: data/raw/RS_Image
+max_patches: 32
+objects_per_image: 1
+image_size: 128
+device: auto
+note: "Partial AIS calibration rows do not include image_id/timestamp; importer creates candidate alignment patches for inspection."

@@ -1,0 +1,30 @@
+seed: 2026
+num_samples: 120
+image_size: 128
+epochs: 3
+batch_size: 16
+learning_rate: 0.001
+weight_decay: 0.0001
+mc_samples: 8
+ipp_samples: 8
+ablation_epochs: 2
+device: auto
+train_ratio: 0.7
+val_ratio: 0.15
+match_threshold: 0.45
+model:
+  image_channels: 3
+  image_feature_dim: 32
+  ais_feature_dim: 8
+  det_feature_dim: 9
+  hidden_dim: 64
+  fusion: concat
+  fc_depth: 3
+  use_layernorm: true
+  use_cbam: true
+  use_depthwise: true
+  dropout: 0.15
+  output_log_var: false
+loss:
+  lambda_dir: 0.05
+  lambda_l2: 0.00001

@@ -1,0 +1,17 @@
+{
+  "num_samples": 120,
+  "image_size": 128,
+  "seed": 2026,
+  "environments": {
+    "calm_sea": 30,
+    "bad_weather": 30,
+    "night": 30,
+    "dense_traffic": 30
+  },
+  "projection": {
+    "lon0": 121.5,
+    "lat0": 31.2,
+    "type": "equirectangular"
+  },
+  "description": "Synthetic AIS-remote sensing geolocation correction dataset."
+}

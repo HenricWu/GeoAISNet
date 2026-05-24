@@ -1,0 +1,1 @@
+"""GeoAISNet course report package."""
