@@ -1,5 +1,7 @@
 # GeoAISNet Course Report Code
 
+GitHub upload notes: see `docs/github_upload_checklist.md`.
+
 对应课程：《高级机器学习理论》
 
 本项目是课程报告配套的可复现实验工程，主题是 **AIS 船舶轨迹辅助海洋遥感影像地理定位校正**。工程实现 GeoAISNet 思路：AIS 清洗与时间对齐、遥感旋转检测框与 AIS 点的 Cauchy 隶属函数模糊匹配、轻量检测特征模块、多模态深度回归、基准对比、鲁棒性实验、消融实验、不确定性估计和课程提交审计。

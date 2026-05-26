@@ -5,6 +5,9 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
 
 # Virtual environments and local config
 .venv/
@@ -12,12 +15,17 @@ venv/
 env/
 .env
 .env.*
+*.local
+*.secret
+secrets/
 
 # Build and packaging artifacts
 build/
 dist/
 *.egg-info/
 *.zip
+*.7z
+*.rar
 *.tar
 *.tar.gz
 
@@ -25,14 +33,24 @@ dist/
 data/raw/
 data/processed/
 outputs/
+outputs*/
+wandb/
+runs/
+mlruns/
 
 # Model/checkpoint artifacts
 *.pt
 *.pth
 *.ckpt
 *.onnx
+*.pkl
+*.joblib
 
 # OS/editor noise
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/
+
+# Notebook/runtime noise
+.ipynb_checkpoints/
