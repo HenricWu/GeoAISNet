@@ -173,7 +173,7 @@ def import_rs_image_calibration(
                     "source_label": str(label_path),
                     "object_index": obj_idx,
                     "class_id": int(obb["class_id"]),
-                    "image_path": str(patch_path.relative_to(project_root)),
+                    "image_path": patch_path.relative_to(project_root).as_posix(),
                     "MMSI": int(cal["MMSI"]),
                     "Lon": float(cal["Lon"]),
                     "Lat": float(cal["Lat"]),

@@ -30,7 +30,7 @@ def image_record(path: Path, root: Path) -> dict[str, object]:
     return {
         "image_id": image_id,
         "file_name": path.name,
-        "image_path": str(path.relative_to(root.parent if root.name == "images" else root)),
+        "image_path": path.relative_to(root.parent if root.name == "images" else root).as_posix(),
         "width": int(width),
         "height": int(height),
         "mode": mode,

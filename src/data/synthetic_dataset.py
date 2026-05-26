@@ -148,7 +148,7 @@ def generate_synthetic_dataset(
         det_rows.append(
             {
                 "sample_id": i,
-                "image_path": str(image_path.relative_to(output_dir.parent.parent)),
+                "image_path": image_path.relative_to(output_dir.parent.parent).as_posix(),
                 "timestamp": timestamp,
                 "cx": raw_x + rng.normal(0, 0.8),
                 "cy": raw_y + rng.normal(0, 0.8),
