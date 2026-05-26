@@ -1,12 +1,39 @@
-# GeoAISNet Course Report Code
+# GeoAISNet: AIS-Guided Remote-Sensing Geolocation Correction
 
-GitHub upload notes: see `docs/github_upload_checklist.md`.
+定位：海洋遥感影像与 AIS 轨迹多源融合的地理定位校正工程基线。
 
-对应课程：《高级机器学习理论》
+本项目是面向 **AIS 船舶轨迹辅助海洋遥感影像地理定位校正** 的工程化实验框架。工程实现 GeoAISNet 思路，覆盖 AIS 清洗与时间对齐、遥感旋转检测框与 AIS 点的 Cauchy 隶属函数模糊匹配、轻量检测特征模块、多模态深度回归、基准对比、鲁棒性实验、消融实验、不确定性估计和自动化质量审计。
 
-本项目是课程报告配套的可复现实验工程，主题是 **AIS 船舶轨迹辅助海洋遥感影像地理定位校正**。工程实现 GeoAISNet 思路：AIS 清洗与时间对齐、遥感旋转检测框与 AIS 点的 Cauchy 隶属函数模糊匹配、轻量检测特征模块、多模态深度回归、基准对比、鲁棒性实验、消融实验、不确定性估计和课程提交审计。
+仓库提供开箱即用的 synthetic demo 数据流、标准化 real-data schema、统一 CLI、可复现实验脚本、pytest 测试和 GitHub Actions 配置，可直接作为遥感-AIS 多源融合定位校正任务的工程基线，用于快速验证算法链路、替换真实数据、扩展检测器和开展模型迭代。
 
-它不是线上生产系统，也不声称 synthetic demo 结果等同真实海域实验结论。
+## 工程能力概览
+
+GeoAISNet 按完整算法工程链路组织代码，不只包含模型定义，还覆盖数据、匹配、训练、评估、分析、可视化和质量审计等环节。
+
+| 工程层级 | 已实现能力 |
+| --- | --- |
+| 数据接入 | synthetic demo 生成、真实 AIS 标准化、遥感图像 patch 导入、real-data manifest 构建 |
+| 数据治理 | AIS 清洗、时间对齐、坐标投影、标定表扩展、候选配准对生成、schema 校验 |
+| 目标关联 | 基于 Cauchy 隶属函数的检测框-AIS 模糊匹配，支持位置、航向和速度联合评分 |
+| 模型体系 | GeoAISNet 多模态回归网络、AIS-only、Image-only、SimpleFusion、仿射/多项式等 baseline |
+| 训练评估 | 统一 Trainer/Evaluator、可配置损失函数、CPU/GPU 自动选择、checkpoint 管理 |
+| 实验管理 | quick/default/ablation 配置、多随机种子、分层交叉验证、小型超参搜索、结果聚合 |
+| 误差分析 | 环境分组指标、残差诊断、误差分解、鲁棒性切片、失败案例挖掘、特征敏感性分析 |
+| 不确定性 | MC Dropout、Bayesian head、Input Perturbation Propagation 三类估计链路 |
+| 可视化资产 | 训练曲线、方法对比、环境误差、校正向量、模糊匹配热力图、预测-目标散点图 |
+| 工程质量 | 统一 CLI、一键流水线、pytest 测试、配置/数据/输出审计、GitHub Actions CI |
+
+## 项目规模
+
+当前仓库按可维护工程结构拆分，核心实现分布在多个独立模块中：
+
+| 目录 | 规模与用途 |
+| --- | --- |
+| `src/` | 82 个已跟踪源代码文件，覆盖 data、matching、models、training、uncertainty、experiments、analysis、evaluation、visualization、validation、realdata、cli |
+| `scripts/` | 18 个分步骤脚本，覆盖数据生成、预处理、训练、baseline、消融、不确定性、扩展实验、真实数据 manifest 和代码清单 |
+| `tests/` | 14 个测试模块、22 个 pytest 用例，覆盖模型前向、数据流水线、配置校验、输出校验、真实数据 schema 和质量审计 |
+| `docs/` | 7 份工程文档，覆盖架构、数据 schema、实验协议、真实数据接入、可复现性和 GitHub 上传检查 |
+| `run_all.py` | 一键编排 quick 与 extended 两条流水线，适合本地复现和 CI 验证 |
 
 ## 方法总览
 
@@ -23,17 +50,17 @@ flowchart LR
   H --> J[concat/add 融合]
   I --> J
   J --> K[预测 dx, dy]
-  K --> L[表格/图像/报告/审计]
+  K --> L[指标/图像/运行摘要/质量审计]
 ```
 
 ## 工程结构
 
 ```text
-GeoAISNet_CourseReport_Code/
+GeoAISNet/
 ├── configs/                  # quick/default/ablation 配置
 ├── data/                     # demo、raw、processed 数据
-├── docs/                     # 架构、schema、实验协议和提交清单
-├── outputs/                  # 表格、图像、日志、checkpoint 和报告
+├── docs/                     # 架构、schema、实验协议和交付清单
+├── outputs/                  # 表格、图像、日志、checkpoint 和分析摘要
 ├── scripts/                  # 分步骤脚本与扩展实验脚本
 ├── src/
 │   ├── data/                 # 数据生成、AIS 预处理、坐标与 Dataset
@@ -46,7 +73,7 @@ GeoAISNet_CourseReport_Code/
 │   ├── realdata/             # 真实数据 schema、manifest 和候选配准对
 │   ├── evaluation/           # 扩展指标、CI、统计检验、排名、LaTeX 表
 │   ├── visualization/        # 扩展 matplotlib 图像
-│   ├── validation/           # 配置/数据/输出/提交审计
+│   ├── validation/           # 配置/数据/输出/质量审计
 │   └── cli/                  # 统一 CLI
 └── tests/                    # pytest 测试
 ```
@@ -67,7 +94,7 @@ pip install -r requirements.txt
 python run_all.py --quick
 ```
 
-该命令保持原始 8 阶段流程：生成 demo 数据、预处理、训练 GeoAISNet、baseline、消融、不确定性、报告资产和 quick 检查。
+该命令保持 8 阶段工程流水线：生成 demo 数据、预处理、训练 GeoAISNet、baseline、消融、不确定性、分析资产和 quick 检查。
 
 ## 一键 Extended
 
@@ -81,7 +108,7 @@ extended 会在 quick 后追加：
 - environment 分层交叉验证；
 - 小型超参数搜索；
 - 误差分析和扩展图像；
-- 提交审计；
+- 质量审计；
 - 代码清单。
 
 quick extended 仍然以 CPU 可运行为目标，训练轮数和搜索组合数都做了限制。
@@ -131,9 +158,9 @@ python -m src.cli.geoaisnet_cli all --quick --extended
 - 图像：`outputs/figures/`
 - 训练日志：`outputs/logs/`
 - 模型权重：`outputs/checkpoints/best_geoaisnet.pt`
-- 报告摘要：`outputs/course_report_results.md`
+- 运行摘要：`outputs/course_report_results.md`
 - 扩展摘要：`outputs/course_report_results_extended.md`
-- 提交审计：`outputs/submission_audit_report.md`
+- 质量审计：`outputs/submission_audit_report.md`
 - 代码清单：`outputs/code_inventory.md`
 - LaTeX 表：`outputs/report_latex_tables/`
 
@@ -200,7 +227,7 @@ mmsi,timestamp,lon,lat,ais_x,ais_y,speed,course,heading
 pytest -q
 ```
 
-## 与课程报告章节对应关系
+## 核心模块索引
 
 - 数据构建与预处理：`src/data/`、`src/realdata/`、`docs/data_schema.md`
 - 模糊匹配：`src/matching/fuzzy_match.py`
@@ -210,15 +237,15 @@ pytest -q
 - 消融实验：`scripts/04_run_ablation.py`
 - 不确定性：`scripts/05_run_uncertainty.py`
 - 扩展误差分析：`src/analysis/`
-- 可复现性和提交检查：`src/validation/`、`docs/reproducibility_checklist.md`
+- 可复现性和质量检查：`src/validation/`、`docs/reproducibility_checklist.md`
 
 ## 常见问题
 
 **没有真实数据能运行吗？**  
 可以。quick 流程会生成 synthetic demo dataset。
 
-**detector_stub 是完整 YOLOv8-OBB 吗？**  
-不是。它是课程实验中的轻量旋转框特征模块。若要接入真实 YOLOv8-OBB，应先生成符合 schema 的 `detections.csv`。
+**detector_stub 的工程定位是什么？**
+它是内置轻量旋转框几何特征模块，用于在无外部检测器依赖时完成端到端流程验证。工程接入时可将 YOLOv8-OBB 或其他遥感目标检测器的输出转换为符合 schema 的 `detections.csv`，再复用后续匹配、训练和评估流水线。
 
 **真实数据字段不完整怎么办？**  
 使用 `scripts/13_build_realdata_manifest.py` 检查。字段不足时只生成候选配准对，不生成伪监督标签。
@@ -226,25 +253,25 @@ pytest -q
 **extended 太慢怎么办？**  
 quick extended 已限制 epoch 和组合数。如果仍慢，可单独运行需要的扩展脚本。
 
-## 程序提交说明
+## GitHub 发布说明
 
-- 上传整个 `GeoAISNet_CourseReport_Code` 文件夹。
-- 报告中填写仓库或网盘链接。
+- 以当前目录作为仓库根目录发布，GitHub 仓库名建议使用 `GeoAISNet`。
+- 项目说明或交付文档中填写 GitHub 仓库链接。
 - 保留 `data/demo` 作为测试输入样例。
-- 在报告中写明 quick 命令、环境配置、测试命令和 synthetic demo 局限性。
+- 在交付文档中写明 quick 命令、环境配置、测试命令和 synthetic demo 的数据构建方式与验证范围。
 
-报告中程序下载链接可填写：
+交付文档中的程序链接可填写：
 
 ```text
 程序下载链接：<GitHub 或网盘 URL>
 ```
 
-## 最终提交包与自检日志
+## 发布包与自检日志
 
-最终课程提交包为：
+可选发布归档为：
 
 ```text
-GeoAISNet_CourseReport_Code_final.zip
+GeoAISNet_release.zip
 ```
 
 压缩包 SHA256 校验值记录在：
@@ -267,7 +294,7 @@ outputs/final_logs/
 - `submission_audit.log`：`python scripts/12_validate_submission.py --config configs/quick.yaml`
 - `code_inventory.log`：`python scripts/14_generate_code_inventory.py`
 
-最终提交 manifest 位于：
+最终发布 manifest 位于：
 
 ```text
 outputs/final_submission_manifest.csv
@@ -275,9 +302,9 @@ outputs/final_submission_manifest.csv
 
 这些文件用于证明程序可运行、测试可通过、输出产物齐全，上传 GitHub 或网盘时应一并保留。
 
-## 局限性声明
+## 工程适配说明
 
-- 当前 quick demo 使用 synthetic dataset，主要用于可运行和可复现实验检查。
-- `detector_stub.py` 不是完整 YOLOv8-OBB 检测器。
-- 真实数据如果缺少 `image_id/timestamp/true_dx/true_dy`，只能生成候选配准对。
-- 报告中应如实说明数据来源、字段完整性和实验边界。
+- quick demo 提供可复现的 synthetic dataset，适合用于环境检查、流程验证、模型调试和基准复现实验。
+- `detector_stub.py` 提供轻量旋转框几何特征能力；接入工程检测器时，推荐将 YOLOv8-OBB、Rotated R-CNN 或其他 OBB 检测器输出统一转换为 `detections.csv`。
+- 真实数据接入需要满足 `image_id/timestamp/true_dx/true_dy` 等监督字段；字段不完整时，系统会生成候选配准对，便于人工复核或补充标签后进入训练流程。
+- 面向真实项目部署时，建议固定数据 schema、保留审计日志，并结合目标海域、传感器分辨率和 AIS 采样频率重新运行 quick/extended 评估。
